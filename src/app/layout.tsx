@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { AppDataProvider } from "@/context/AppDataContext";
+import { InstagramDataProvider } from "@/context/InstagramDataContext";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -16,8 +17,8 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "ReadyNest Smart Campus App",
-  description: "Organize, Manage, Simplify Campus Life",
+  title: "InstaClone - Mini Instagram",
+  description: "Create. Share. Connect. A premium social experience.",
 };
 
 export default function RootLayout({
@@ -31,12 +32,15 @@ export default function RootLayout({
         className={`${outfit.variable} ${plusJakarta.variable} font-sans min-h-full flex flex-col transition-colors duration-200 antialiased`}
       >
         <ThemeProvider>
-          <AuthProvider>
-            <AppDataProvider>{children}</AppDataProvider>
-          </AuthProvider>
+          <InstagramDataProvider>
+            <AuthProvider>
+              <AppDataProvider>{children}</AppDataProvider>
+            </AuthProvider>
+          </InstagramDataProvider>
         </ThemeProvider>
       </body>
     </html>
   );
 }
+
 

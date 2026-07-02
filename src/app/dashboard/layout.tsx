@@ -1,57 +1,38 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useInstagramData } from "@/context/InstagramDataContext";
 import { useRouter } from "next/navigation";
-import { Sidebar, MobileNavigation } from "@/components/Navigation";
-import DashboardHeader from "@/components/DashboardHeader";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { currentUser } = useInstagramData();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push("/");
+    // If not logged in after check, push to login
+    if (!currentUser) {
+      const timer = setTimeout(() => {
+        router.push("/");
+      }, 500);
+      return () => clearTimeout(timer);
     }
-  }, [user, loading, router]);
+  }, [currentUser, router]);
 
-  if (loading) {
+  if (!currentUser) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-background">
+      <div className="flex h-screen w-screen items-center justify-center bg-black">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-sm font-medium text-muted-text">Loading secure session...</p>
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-pink-500 border-t-transparent" />
+          <p className="text-sm font-medium text-slate-400">Loading secure session...</p>
         </div>
       </div>
     );
   }
 
-  if (!user) return null;
-
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* Sidebar - Desktop */}
-      <Sidebar />
-
-      {/* Main Container */}
-      <div className="flex-1 flex flex-col min-h-screen">
-        {/* Header - Desktop */}
-        <div className="hidden md:block">
-          <DashboardHeader />
-        </div>
-        
-        {/* Mobile Header Spacer */}
-        <div className="h-16 md:hidden flex-shrink-0" />
-        
-        {/* Main Content Area */}
-        <main className="flex-1 p-4 md:p-8 overflow-y-auto pb-24 md:pb-8">
-          {children}
-        </main>
-      </div>
-
-      {/* Mobile Navigation (Top and Bottom Bar) */}
-      <MobileNavigation />
+    <div className="min-h-screen bg-black text-[#f8fafc]">
+      {children}
     </div>
   );
 }
+

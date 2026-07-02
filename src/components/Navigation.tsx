@@ -69,9 +69,9 @@ export function Sidebar() {
               className="flex items-center gap-3 font-heading font-bold text-xl text-primary"
             >
               <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-black">
-                R
+                C
               </div>
-              <span>ReadyNest</span>
+              <span>CampusFlow</span>
             </motion.div>
           ) : (
             <motion.div
@@ -80,7 +80,7 @@ export function Sidebar() {
               exit={{ opacity: 0 }}
               className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-black mx-auto"
             >
-              R
+              C
             </motion.div>
           )}
         </AnimatePresence>
@@ -180,9 +180,9 @@ export function MobileNavigation() {
       <div className="md:hidden flex items-center justify-between px-6 h-16 bg-card border-b border-border fixed top-0 w-full z-40 select-none">
         <div className="flex items-center gap-2 font-heading font-bold text-lg text-primary">
           <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center text-primary-foreground font-black text-sm">
-            R
+            C
           </div>
-          <span>ReadyNest</span>
+          <span>CampusFlow</span>
         </div>
         <div className="flex items-center gap-3">
           <button
