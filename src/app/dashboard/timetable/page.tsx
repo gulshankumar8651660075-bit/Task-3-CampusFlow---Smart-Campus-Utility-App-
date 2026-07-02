@@ -14,6 +14,7 @@ export default function TimetablePage() {
   const [selectedDay, setSelectedDay] = useState<typeof DAYS[number]>("Monday");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingClass, setEditingClass] = useState<ClassItem | null>(null);
+  const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
 
   // Form States
   const [subject, setSubject] = useState("");
@@ -131,111 +132,179 @@ export default function TimetablePage() {
         </button>
       </div>
 
-      {/* Day Tabs */}
-      <div className="flex overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 gap-2 border-b border-border select-none">
-        {DAYS.map((dayName) => {
-          const count = classes.filter((c) => c.day === dayName).length;
-          const isSelected = selectedDay === dayName;
-
-          return (
-            <button
-              key={dayName}
-              onClick={() => setSelectedDay(dayName)}
-              className={`flex items-center gap-2 px-4 py-3 border-b-2 font-medium text-sm transition-all whitespace-nowrap cursor-pointer ${
-                isSelected
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-text hover:text-foreground"
-              }`}
-            >
-              <span>{dayName}</span>
-              {count > 0 && (
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                  isSelected ? "bg-primary/10 text-primary" : "bg-muted-bg text-muted-text"
-                }`}>
-                  {count}
-                </span>
-              )}
-            </button>
-          );
-        })}
+      {/* View Switcher Toggle */}
+      <div className="flex justify-end gap-2 mb-2 select-none">
+        <button
+          onClick={() => setViewMode("list")}
+          type="button"
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            viewMode === "list" ? "bg-primary text-primary-foreground shadow" : "bg-muted-bg text-muted-text hover:text-foreground"
+          }`}
+        >
+          Daily List
+        </button>
+        <button
+          onClick={() => setViewMode("calendar")}
+          type="button"
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            viewMode === "calendar" ? "bg-primary text-primary-foreground shadow" : "bg-muted-bg text-muted-text hover:text-foreground"
+          }`}
+        >
+          Weekly Calendar
+        </button>
       </div>
 
-      {/* Timetable Items Timeline */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={selectedDay}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 10 }}
-          transition={{ duration: 0.2 }}
-          className="space-y-4"
-        >
-          {filteredClasses.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredClasses.map((cls) => {
-                const colorTheme = getColorClasses(cls.color);
-                
-                return (
-                  <div
-                    key={cls.id}
-                    className={`p-5 rounded-2xl border transition-all flex flex-col justify-between h-44 ${colorTheme}`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-4">
-                        <span className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-                          <Clock size={11} />
-                          {cls.startTime} - {cls.endTime}
-                        </span>
-                        
-                        <div className="flex items-center gap-1.5 opacity-60 hover:opacity-100 transition-opacity">
-                          <button
-                            onClick={() => handleOpenEditModal(cls)}
-                            className="p-1.5 hover:bg-card rounded-lg cursor-pointer text-foreground"
-                            aria-label="Edit"
-                          >
-                            <Edit2 size={13} />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(cls.id)}
-                            className="p-1.5 hover:bg-card rounded-lg text-red-500 cursor-pointer"
-                            aria-label="Delete"
-                          >
-                            <Trash2 size={13} />
-                          </button>
+      {viewMode === "list" ? (
+        <>
+          {/* Day Tabs */}
+          <div className="flex overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 gap-2 border-b border-border select-none">
+            {DAYS.map((dayName) => {
+              const count = classes.filter((c) => c.day === dayName).length;
+              const isSelected = selectedDay === dayName;
+
+              return (
+                <button
+                  key={dayName}
+                  onClick={() => setSelectedDay(dayName)}
+                  className={`flex items-center gap-2 px-4 py-3 border-b-2 font-medium text-sm transition-all whitespace-nowrap cursor-pointer ${
+                    isSelected
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-text hover:text-foreground"
+                  }`}
+                >
+                  <span>{dayName}</span>
+                  {count > 0 && (
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                      isSelected ? "bg-primary/10 text-primary" : "bg-muted-bg text-muted-text"
+                    }`}>
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Timetable Items Timeline */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedDay}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              transition={{ duration: 0.2 }}
+              className="space-y-4"
+            >
+              {filteredClasses.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {filteredClasses.map((cls) => {
+                    const colorTheme = getColorClasses(cls.color);
+                    
+                    return (
+                      <div
+                        key={cls.id}
+                        className={`p-5 rounded-2xl border transition-all flex flex-col justify-between h-44 ${colorTheme}`}
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                              <Clock size={11} />
+                              {cls.startTime} - {cls.endTime}
+                            </span>
+                            
+                            <div className="flex items-center gap-1.5 opacity-60 hover:opacity-100 transition-opacity">
+                              <button
+                                onClick={() => handleOpenEditModal(cls)}
+                                className="p-1.5 hover:bg-card rounded-lg cursor-pointer text-foreground"
+                                aria-label="Edit"
+                              >
+                                <Edit2 size={13} />
+                              </button>
+                              <button
+                                onClick={() => handleDelete(cls.id)}
+                                className="p-1.5 hover:bg-card rounded-lg text-red-500 cursor-pointer"
+                                aria-label="Delete"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </div>
+                          </div>
+                          
+                          <h3 className="font-heading font-extrabold text-lg mt-2 text-foreground">{cls.subject}</h3>
+                        </div>
+
+                        <div className="flex items-center justify-between border-t border-current/10 pt-3 mt-4 text-xs font-semibold">
+                          <span className="flex items-center gap-1">
+                            <User size={12} className="opacity-70" />
+                            {cls.teacher}
+                          </span>
+                          <span className="flex items-center gap-1 px-2.5 py-1 bg-card/65 rounded-lg border border-border/10">
+                            <MapPin size={11} className="opacity-70" />
+                            {cls.room}
+                          </span>
                         </div>
                       </div>
-                      
-                      <h3 className="font-heading font-extrabold text-lg mt-2 text-foreground">{cls.subject}</h3>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-16 bg-card border border-border border-dashed rounded-3xl">
+                  <Calendar className="mx-auto text-muted-text/50 mb-3" size={32} />
+                  <p className="text-sm font-semibold text-muted-text">No lectures scheduled for {selectedDay}</p>
+                  <button
+                    onClick={handleOpenAddModal}
+                    className="mt-3 text-xs text-primary font-bold hover:underline cursor-pointer"
+                  >
+                    Schedule your first lecture
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-7 gap-4 select-none overflow-x-auto pb-6">
+          {DAYS.map((dayName) => {
+            const dayClasses = classes
+              .filter((c) => c.day === dayName)
+              .sort((a, b) => a.startTime.localeCompare(b.startTime));
+            
+            return (
+              <div key={dayName} className="min-w-[140px] bg-card border border-border rounded-2xl p-3.5 flex flex-col space-y-3.5 shadow-sm">
+                <div className="text-center pb-2 border-b border-border">
+                  <h4 className="text-xs font-bold text-foreground">{dayName}</h4>
+                  <span className="text-[9px] text-muted-text block mt-0.5">{dayClasses.length} Lectures</span>
+                </div>
+                
+                <div className="flex-1 space-y-2.5 max-h-[420px] overflow-y-auto pr-0.5 scrollbar-thin">
+                  {dayClasses.length > 0 ? (
+                    dayClasses.map((cls) => {
+                      const colorTheme = getColorClasses(cls.color);
+                      return (
+                        <div key={cls.id} className={`p-3 rounded-xl border text-[10px] space-y-1 relative group hover:shadow-sm transition-all ${colorTheme}`}>
+                          <div className="flex justify-between items-center gap-1">
+                            <span className="font-extrabold tracking-tight block truncate pr-2 max-w-[85px]">{cls.subject}</span>
+                            <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <button onClick={() => handleOpenEditModal(cls)} className="p-0.5 hover:bg-card rounded cursor-pointer text-foreground"><Edit2 size={9} /></button>
+                              <button onClick={() => handleDelete(cls.id)} className="p-0.5 hover:bg-card rounded cursor-pointer text-red-500"><Trash2 size={9} /></button>
+                            </div>
+                          </div>
+                          <span className="text-[8px] opacity-70 block">{cls.startTime} - {cls.endTime}</span>
+                          <span className="text-[8px] opacity-70 block font-medium">Room: {cls.room}</span>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="py-8 text-center text-[9px] text-muted-text italic">
+                      No classes
                     </div>
-
-                    <div className="flex items-center justify-between border-t border-current/10 pt-3 mt-4 text-xs font-semibold">
-                      <span className="flex items-center gap-1">
-                        <User size={12} className="opacity-70" />
-                        {cls.teacher}
-                      </span>
-                      <span className="flex items-center gap-1 px-2.5 py-1 bg-card/65 rounded-lg border border-border/10">
-                        <MapPin size={11} className="opacity-70" />
-                        {cls.room}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="text-center py-16 bg-card border border-border border-dashed rounded-3xl">
-              <Calendar className="mx-auto text-muted-text/50 mb-3" size={32} />
-              <p className="text-sm font-semibold text-muted-text">No lectures scheduled for {selectedDay}</p>
-              <button
-                onClick={handleOpenAddModal}
-                className="mt-3 text-xs text-primary font-bold hover:underline cursor-pointer"
-              >
-                Schedule your first lecture
-              </button>
-            </div>
-          )}
-        </motion.div>
-      </AnimatePresence>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Add / Edit Modal Drawer */}
       <AnimatePresence>
